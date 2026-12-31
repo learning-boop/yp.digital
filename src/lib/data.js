@@ -25,7 +25,7 @@ export const ALIAS={bangalore:'Bengaluru',bombay:'Mumbai',madras:'Chennai',calcu
 
 export const CATS=['AC repair','Accountants','Architects','Astrologers','Bakeries','Banquet halls','Beauty salons','Bookshops','Car repair','Carpenters','Caterers','Dentists','Doctors','Driving schools','Electricians','Event planners','Florists','Furniture shops','Gyms','Hardware shops','Hospitals','Hotels','Interior designers','Jewellers','Laundry','Lawyers','Mobile repair','Opticians','Packers and movers','Painters','Pest control','Pharmacies','Photographers','Physiotherapists','Plumbers','Printers','Restaurants','Solar installers','Sweet shops','Tailors','Travel agents','Tutors','Veterinary clinics','Web designers','Yoga classes'];
 /* Everyday words people type, mapped to a trade */
-export const WORDS={'AC repair':'ac cooling cool air conditioner fridge','Dentists':'tooth teeth dental pain braces gums','Electricians':'wiring fan switch power inverter current','Caterers':'food wedding catering lunch meals function','Packers and movers':'shifting house moving relocation transport','Tutors':'tuition maths science coaching class','Physiotherapists':'physio back knee pain therapy','Tailors':'blouse stitching alteration suit dress','Plumbers':'leak tap pipe water motor bathroom','Photographers':'photo wedding camera shoot album','Car repair':'mechanic garage service puncture vehicle','Interior designers':'kitchen modular interiors home','Doctors':'clinic fever physician','Web designers':'website seo app','Solar installers':'rooftop panel','Sweet shops':'mithai laddu sweets'};
+export const WORDS={'AC repair':'ac cooling cool air conditioner fridge','Dentists':'tooth teeth dental pain braces gums clinic','Electricians':'wiring fan switch power inverter current','Caterers':'food wedding catering lunch meals function','Packers and movers':'shifting house moving relocation transport','Tutors':'tuition maths science coaching class','Physiotherapists':'physio back knee pain therapy','Tailors':'blouse stitching alteration suit dress','Plumbers':'leak tap pipe water motor bathroom','Photographers':'photo wedding camera shoot album','Car repair':'mechanic garage service puncture vehicle','Interior designers':'kitchen modular interiors home','Doctors':'clinic fever physician','Web designers':'website seo app','Solar installers':'rooftop panel','Sweet shops':'mithai laddu sweets'};
 /* name, trade, city, area, open, close, closed day (0 Sun, -1 none), checks passed [phone, address, registration], featured, about, services */
 const RAW=[
 ['CoolCare AC Services','AC repair','Vijayawada','Benz Circle',9,20,-1,[1,1,1],1,'Split, window and cassette AC repair with same-day visits inside the city.','Gas refill|Deep cleaning|Installation|Annual service'],
@@ -74,6 +74,12 @@ const RAW=[
 
 export const slug=s=>s.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 export const BUSINESSES=RAW.map((r,i)=>({id:slug(r[0]),name:r[0],trade:r[1],city:r[2],state:ST[r[2]],area:r[3],open:r[4],close:r[5],closedDay:r[6],checks:r[7],featured:!!r[8],about:r[9],services:r[10].split('|'),phone:'00000 00'+(101+i)}));
+/** Puts approved listings before the samples. Call it before the pages load, because some of them count businesses once. */
+export function addListings(list){
+ const real=new Set(list.map(b=>b.trade));
+ for(const b of BUSINESSES)if(real.has(b.trade))b.featured=false;
+ BUSINESSES.unshift(...list.map(b=>({...b,real:true})));
+}
 /* Trades that have a drawn glyph get a spread in the 3D book */
 export const GLYPHS={
 'AC repair':'<path d="M4 8h40v18H4zM9 19h30v3H9z" fill-rule="evenodd"/><path d="M12 30h4v5l-3 6-3-2 2-5zM22 30h4v12h-4zM32 30h4v4l2 5-3 2-3-6z"/>',

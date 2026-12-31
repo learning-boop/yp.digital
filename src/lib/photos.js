@@ -52,8 +52,9 @@ export const PHOTOS = {
   'Yoga classes': ['1758797315487-b3b225dff7d8'],
 };
 
-/** The photo file for a business, without its ending. Businesses in one trade take that trade's photos in turn. */
+/** The photo for a business: the owner's own first photo, or a stock one without its ending. Businesses in one trade take that trade's photos in turn. */
 export const photoOf = (b) => {
+  if (b.photos?.length) return b.photos[0];
   const set = PHOTOS[b.trade];
   return set && `/images/trades/${b.trade.toLowerCase().replaceAll(' ', '-')}-${(BUSINESSES.filter((x) => x.trade === b.trade).indexOf(b) % set.length) + 1}`;
 };

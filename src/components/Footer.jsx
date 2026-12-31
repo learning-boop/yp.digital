@@ -1,6 +1,6 @@
 import { Link, useLocation } from 'react-router';
 import { motion } from 'motion/react';
-import { TOP } from '../lib/data.js';
+import { BUSINESSES, TOP } from '../lib/data.js';
 import { cityUrl, tradeUrl } from '../lib/links.js';
 import { tradePhoto } from '../lib/photos.js';
 import { Icon } from './Icons.jsx';
@@ -63,7 +63,7 @@ export default function Footer() {
 
       <div className="wrap foot-end">
         <p>© {new Date().getFullYear()} yp.digital. A directory of local businesses across India.</p>
-        <p>Every business and phone number shown here is a made-up sample. Photos from <a href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a>, not of the businesses shown.</p>
+        <p>{BUSINESSES.some((b) => b.real) ? 'Businesses with a number starting 00000 are made-up samples.' : 'Every business and phone number shown here is a made-up sample.'} Stock photos from <a href="https://unsplash.com" target="_blank" rel="noreferrer">Unsplash</a>, not of the businesses shown.</p>
         <button className="to-top" aria-label="Back to top" onClick={() => window.scrollTo({ top: 0 })}><Icon name="next" /></button>
       </div>
     </footer>

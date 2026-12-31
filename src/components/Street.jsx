@@ -46,7 +46,7 @@ export default function Street() {
           <motion.div {...up(4)}><Link className="btn ringed" to="/add-business">Add Your Business<Icon name="next" /></Link></motion.div>
         </div>
         <Card>
-          <form className="promo-box" onSubmit={(e) => { e.preventDefault(); go('/add-business'); }}>
+          <form className="promo-box" onSubmit={(e) => { e.preventDefault(); go('/add-business#start'); }}>
             <div className="promo-head"><i><Icon name="store" /></i><div><h3>Start Your Free Listing</h3><p>Type your name and see it on the shop below</p></div></div>
             <label>Business Name<span><Icon name="store" /><input maxLength={30} autoComplete="organization" value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Sri Lakshmi Tailor" /></span></label>
             <label>Trade<span><Icon name="wrench" /><select value={trade} onChange={(e) => setTrade(e.target.value)}>{CATS.map((c) => <option key={c}>{c}</option>)}</select></span></label>

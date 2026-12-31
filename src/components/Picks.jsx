@@ -10,9 +10,9 @@ import { Checks, Open, SaveButton } from './Listings.jsx';
 import Photo from './Photo.jsx';
 import { Brush, pop, up } from './Promo.jsx';
 
-// The featured businesses, in order. An id is the end of a business page's address.
-const PICKS = ['godavari-caterers', 'teakline-interiors', 'coolcare-ac-services', 'bright-smile-dental-care', 'safeshift-packers', 'sabarmati-sweets']
-  .map((id) => BUSINESSES.find((b) => b.id === id)).filter(Boolean);
+// Your approved shops come first, newest first. These samples fill the deck until there are six.
+const SAMPLES = ['godavari-caterers', 'teakline-interiors', 'coolcare-ac-services', 'bright-smile-dental-care', 'safeshift-packers', 'sabarmati-sweets'];
+const PICKS = [...BUSINESSES.filter((b) => b.real), ...SAMPLES.map((id) => BUSINESSES.find((b) => b.id === id)).filter(Boolean)].slice(0, 6);
 const N = PICKS.length;
 /** How many places card i is from the middle one: minus is left, plus is right */
 const place = (i, on) => { const d = (i - on + N) % N; return d > N / 2 ? d - N : d; };

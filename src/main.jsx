@@ -1,5 +1,9 @@
 import { createRoot } from 'react-dom/client';
-import App from './App.jsx';
+import { approvedListings } from './lib/api.js';
+import { addListings } from './lib/data.js';
 import './styles.css';
 
-createRoot(document.getElementById('root')).render(<App />);
+const root = createRoot(document.getElementById('root'));
+addListings(await approvedListings());
+const { default: App } = await import('./App.jsx');
+root.render(<App />);

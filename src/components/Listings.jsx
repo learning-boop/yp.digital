@@ -30,7 +30,7 @@ export const Open = ({ b }) => { const s = openState(b); return <p className={`s
 
 export function Listing({ b, i = 0 }) {
   return (
-    <motion.li className="biz" {...deal(i % 3)}>
+    <motion.li className="biz" {...deal(i % 2)}>
       <div className="biz-art"><Photo file={photoOf(b)} trade={b.trade} /></div>
       <SaveButton b={b} />
       <div className="biz-main">
@@ -38,10 +38,10 @@ export function Listing({ b, i = 0 }) {
         <p>{b.trade} in {b.area}, {b.city}</p>
         <Open b={b} />
         <Checks b={b} />
-        <div className="biz-do">
-          <a className="btn" href={callUrl(b)} aria-label={`Call ${b.name} on ${b.phone}`}><Icon name="phone" />{b.phone}</a>
-          <a className="btn line" href={whatsappUrl(b)} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${b.name}`}>WhatsApp</a>
-        </div>
+      </div>
+      <div className="biz-do">
+        <a className="btn" href={callUrl(b)} aria-label={`Call ${b.name} on ${b.phone}`}><Icon name="phone" />{b.phone}</a>
+        <a className="btn line" href={whatsappUrl(b)} target="_blank" rel="noreferrer" aria-label={`WhatsApp ${b.name}`}><Icon name="chat" />WhatsApp</a>
       </div>
     </motion.li>
   );

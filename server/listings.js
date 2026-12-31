@@ -1,34 +1,38 @@
 import { checkListing } from '../src/lib/listingRules.js';
-import { saveListing } from './store.js';
+import { MAX_BYTES, MAX_PHOTOS } from '../src/lib/photoRules.js';
+import { answer, readJson } from './http.js';
+import { readPhotos } from './photos.js';
+import { approvedListings, saveListing } from './store.js';
 
-const LIMIT = 10_000; // bytes; a full listing is under 3,000
+const LIMIT = 10_000 + MAX_PHOTOS * Math.ceil(MAX_BYTES * 1.340); // photos travel as text, which is a third bigger
+const HOUR = 3600e3, PER_HOUR = 20;
+const sent = new Map(); // address -> { n, until }
 
-async function readBody(req) {
-  let size = 0;
-  const parts = [];
-  for await (const part of req) {
-    size += part.length;
-    if (size <= LIMIT) parts.push(part); // read the rest but don't keep it, so the sender still gets an answer
-  }
-  return size > LIMIT ? null : Buffer.concat(parts).toString('utf8');
+/** Stops one address filling the disk with photos */
+function tooMany(req) {
+  const who = req.socket.remoteAddress, now = Date.now();
+  for (const [k, v] of sent) if (v.until < now) sent.delete(k);
+  const past = sent.get(who) || { n: 0, until: now + HOUR };
+  sent.set(who, { ...past, n: past.n + 1 });
+  return past.n >= PER_HOUR;
 }
 
-/** POST /api/listings. There is no way to read listings here: they hold phone numbers nobody has checked yet. */
+/** GET gives the approved listings only. POST sends a new one in, to wait for approval. */
 export async function listingsApi(req, res) {
-  const answer = (status, body) => { res.statusCode = status; res.setHeader('Content-Type', 'application/json'); res.setHeader('Cache-Control', 'no-store'); res.end(JSON.stringify(body)); };
   try {
-    if (req.method !== 'POST') { res.setHeader('Allow', 'POST'); return answer(405, { saved: false }); }
-    if (!/^application\/json\b/i.test(req.headers['content-type'] || '')) return answer(415, { saved: false }); // also stops other sites' forms posting here
-    const body = await readBody(req);
-    if (body === null) return answer(413, { saved: false });
-    let raw;
-    try { raw = JSON.parse(body); } catch { return answer(400, { saved: false }); }
-    const { listing, errors } = checkListing(raw);
-    if (Object.keys(errors).length) return answer(422, { saved: false, errors });
-    await saveListing(listing);
-    return answer(201, { saved: true });
+    if (req.method === 'GET') return answer(res, 200, { listings: await approvedListings() });
+    if (req.method !== 'POST') { res.setHeader('Allow', 'GET, POST'); return answer(res, 405, { saved: false }); }
+    const { data, refuse } = await readJson(req, LIMIT);
+    if (refuse) return answer(res, refuse, { saved: false });
+    const { listing, errors } = checkListing(data);
+    if (Object.keys(errors).length) return answer(res, 422, { saved: false, errors });
+    const photos = readPhotos(data.photos);
+    if (!photos) return answer(res, 422, { saved: false, error: 'We couldn’t use one of your photos. Remove it and try again.' });
+    if (tooMany(req)) return answer(res, 429, { saved: false, error: 'Too many listings were sent from here. Please try again in an hour.' });
+    await saveListing(listing, photos);
+    return answer(res, 201, { saved: true });
   } catch (err) {
-    console.error('Could not save a listing:', err);
-    return answer(500, { saved: false });
+    console.error('Listings:', err);
+    return answer(res, 500, { saved: false });
   }
 }

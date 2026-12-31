@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { Suspense, lazy, useEffect, useRef } from 'react';
 import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Route, Routes, useLocation, useNavigationType } from 'react-router';
 import Header from './components/Header.jsx';
@@ -15,6 +15,8 @@ import Business from './pages/Business.jsx';
 import Saved from './pages/Saved.jsx';
 import AddBusiness from './pages/AddBusiness.jsx';
 import NotFound from './pages/NotFound.jsx';
+
+const Admin = lazy(() => import('./pages/Admin.jsx')); // only you need it, so visitors don't download it
 
 function Shell() {
   const { pathname, hash, key } = useLocation();
@@ -47,6 +49,7 @@ function Shell() {
           <Route path="/business/:id" element={<Business />} />
           <Route path="/saved" element={<Saved />} />
           <Route path="/add-business" element={<AddBusiness />} />
+          <Route path="/admin" element={<Suspense fallback={null}><Admin /></Suspense>} />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
